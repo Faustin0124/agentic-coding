@@ -1,0 +1,7 @@
+{
+  "name": "agentic-product",
+  "version": "1.0.0",
+  "description": "Workflow produit : capture Notion, cadrage de feature, évol UX, raffinement (problème, PRD, pre-mortem, user stories).",
+  "author": { "name": "Faustin", "url": "https://github.com/Faustin0124" },
+  "repository": "https://github.com/Faustin0124/agentic-coding"
+}

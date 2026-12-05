@@ -1,0 +1,7 @@
+{
+  "name": "agentic-engineering",
+  "version": "1.0.0",
+  "description": "Code et tests : TDD, revue de code, diagnostic de bugs, dette technique, stratégie de tests, conflits de merge, création de skills.",
+  "author": { "name": "Faustin", "url": "https://github.com/Faustin0124" },
+  "repository": "https://github.com/Faustin0124/agentic-coding"
+}

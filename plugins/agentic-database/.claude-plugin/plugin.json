@@ -1,0 +1,7 @@
+{
+  "name": "agentic-database",
+  "version": "1.0.0",
+  "description": "Base de données : modélisation, migrations sans downtime, optimisation de requêtes, sécurité Supabase (RLS).",
+  "author": { "name": "Faustin", "url": "https://github.com/Faustin0124" },
+  "repository": "https://github.com/Faustin0124/agentic-coding"
+}
