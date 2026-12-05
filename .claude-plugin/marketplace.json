@@ -34,6 +34,15 @@
         "sha": "04977e15f3dfd6ee4b74c887dac3eb52665d6c92"
       },
       "description": "Externe (Nutlope/hallmark, MIT, figé sur 04977e1) : pages et sites nouveaux qui n'ont pas l'air générés, 50 thèmes, vérification dans un navigateur. Pour le marketing, pas pour les écrans de l'app."
+    },
+    {
+      "name": "ponytail",
+      "source": {
+        "source": "github",
+        "repo": "DietrichGebert/ponytail",
+        "sha": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10"
+      },
+      "description": "Externe (DietrichGebert/ponytail, MIT, figé sur ebd8654) : mode « dev senior paresseux », la plus petite modification qui résout tout. Actif toute la session via des hooks ; à activer projet par projet."
     }
   ]
 }

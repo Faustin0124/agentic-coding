@@ -13,6 +13,7 @@ quatre plugins qu'on active projet par projet.
 | `agentic-database` | Base de données : modélisation, migrations, optimisation, sécurité Supabase |
 | `agentic-design` | Design : UI front anti-slop, flows et architecture de l'info, fausses interfaces marketing |
 | `hallmark` | **Externe** ([Nutlope/hallmark](https://github.com/Nutlope/hallmark)) : pages et sites nouveaux qui n'ont pas l'air générés (voir « Plugins externes ») |
+| `ponytail` | **Externe** ([DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail)) : mode « dev senior paresseux », le moins de code possible (voir « Plugins externes ») |
 
 ## Installation
 
@@ -37,7 +38,9 @@ Ajouter dans `.claude/settings.json` du projet, puis commit le fichier :
 }
 ```
 
-Ne garder dans `enabledPlugins` que les plugins utiles au projet. Chaque personne doit
+Ne garder dans `enabledPlugins` que les plugins utiles au projet. `ponytail` n'est pas
+dans l'exemple : il change la façon de répondre pour toute la session, à ajouter
+(`"ponytail@agentic-coding": true`) seulement si on le veut. Chaque personne doit
 d'abord faire confiance au dossier du projet pour que la marketplace soit chargée.
 
 ### Pour soi, dans tous ses projets
@@ -166,6 +169,17 @@ pour qu'une mise à jour de l'auteur n'arrive jamais sans relecture.
 | Plugin | Source | Commit | Usage |
 |---|---|---|---|
 | `hallmark` | [Nutlope/hallmark](https://github.com/Nutlope/hallmark) (MIT) | `04977e1` (v2.0.0) | Pages et sites **nouveaux** (landing, marketing) : 50 thèmes, vérifications dans un navigateur, relecture par un sous-agent. Ne touche pas un design existant sauf `/hallmark:hallmark redesign <chemin>` ou `audit <chemin>`. |
+| `ponytail` | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) (MIT) | `ebd8654` (v5.3.3) | Mode « dev senior paresseux » : la plus petite modification qui résout toute la tâche, réutiliser l'existant avant d'écrire, finir par ce qui a été laissé de côté. Skills `/ponytail:ponytail [lite\|full\|ultra\|off]`, `ponytail-review`, `ponytail-audit`, `ponytail-debt`, `ponytail-gain`, `ponytail-help`. |
+
+**Ce que ponytail installe** (relu sur `ebd8654`) : des hooks Node au démarrage de session,
+au lancement d'un sous-agent et à chaque message, qui réinjectent le mode actif. Au démarrage,
+il lit la liste des fichiers suivis par git pour donner une carte du projet. Il écrit son état
+dans `~/.config/ponytail/` et, par défaut, une ligne par tâche (coût, tokens, tests) dans
+`~/.config/ponytail/band/<projet>.csv`. Rien ne sort de la machine sauf si on renseigne
+l'option `webhookUrl` (vide par défaut). Il est actif toute la session : « stop ponytail »
+ou `/ponytail:ponytail off` pour le couper. Il recoupe en partie `code-review`
+(`ponytail-review`) et `tech-debt-manager` (`ponytail-debt`) : les skills agentic-* restent
+la référence, ponytail donne un angle « moins de code ».
 
 Répartition avec les skills design : `hallmark` pour le site marketing, `frontend-design` pour
 les écrans de l'app (qui suivent `design.md`), `stageshow` pour les fausses captures du produit.
