@@ -12,6 +12,7 @@ quatre plugins qu'on active projet par projet.
 | `agentic-engineering` | Code et tests : TDD, revue de code, diagnostic de bugs, dette technique, stratégie de tests, conflits de merge, création de skills |
 | `agentic-database` | Base de données : modélisation, migrations, optimisation, sécurité Supabase |
 | `agentic-design` | Design : UI front anti-slop, flows et architecture de l'info, fausses interfaces marketing |
+| `hallmark` | **Externe** ([Nutlope/hallmark](https://github.com/Nutlope/hallmark)) : pages et sites nouveaux qui n'ont pas l'air générés (voir « Plugins externes ») |
 
 ## Installation
 
@@ -30,7 +31,8 @@ Ajouter dans `.claude/settings.json` du projet, puis commit le fichier :
     "agentic-product@agentic-coding": true,
     "agentic-engineering@agentic-coding": true,
     "agentic-database@agentic-coding": true,
-    "agentic-design@agentic-coding": true
+    "agentic-design@agentic-coding": true,
+    "hallmark@agentic-coding": true
   }
 }
 ```
@@ -154,6 +156,29 @@ Les cinq skills `tdd`, `diagnosing-bugs`, `code-review`, `codebase-design` et `r
 | `stageshow` | Fausses interfaces produit pour le marketing (hero, carte de feature, bento, démo animée avec curseur) en React, avec un kit, des exemples et des outils qui filment le résultat |
 
 `stageshow` vient de [benjitaylor/skills](https://github.com/benjitaylor/skills) (version 1.1.1, commit `299140f`), copié tel quel sous licence MIT (voir `plugins/agentic-design/skills/stageshow/LICENSE` et `NOTICE.md` pour les icônes et marques tierces). Pour le mettre à jour, recopier le dossier depuis la source. Le kit demande React 18+ ; la prévisualisation et le filmage demandent Node 20.19+, `npm install` dans le dossier du skill et Chrome.
+
+## Plugins externes
+
+La marketplace référence aussi des plugins d'autres dépôts, sans les copier : l'entrée de
+`.claude-plugin/marketplace.json` pointe vers le dépôt GitHub et un commit précis (`sha`),
+pour qu'une mise à jour de l'auteur n'arrive jamais sans relecture.
+
+| Plugin | Source | Commit | Usage |
+|---|---|---|---|
+| `hallmark` | [Nutlope/hallmark](https://github.com/Nutlope/hallmark) (MIT) | `04977e1` (v2.0.0) | Pages et sites **nouveaux** (landing, marketing) : 50 thèmes, vérifications dans un navigateur, relecture par un sous-agent. Ne touche pas un design existant sauf `/hallmark:hallmark redesign <chemin>` ou `audit <chemin>`. |
+
+Répartition avec les skills design : `hallmark` pour le site marketing, `frontend-design` pour
+les écrans de l'app (qui suivent `design.md`), `stageshow` pour les fausses captures du produit.
+Les vérifications dans le navigateur de hallmark demandent Node 18+, `puppeteer-core` et Chrome ;
+sans eux, ses vérifications statiques tournent quand même.
+
+**Mettre à jour un plugin externe** : relire les changements de l'auteur depuis le commit
+figé, puis remplacer le `sha` dans `marketplace.json`.
+
+**Ajouter un plugin externe** : vérifier qu'il a un `.claude-plugin/plugin.json` (ou un dossier
+`skills/`), lire ce qu'il installe (hooks, serveurs MCP, scripts), puis ajouter une entrée avec
+`"source": { "source": "github", "repo": "<owner>/<repo>", "sha": "<commit complet>" }` et
+tester avec `claude plugin install <nom>@agentic-coding`.
 
 ## Ajouter un nouveau skill
 

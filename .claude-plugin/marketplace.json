@@ -25,6 +25,15 @@
       "name": "agentic-design",
       "source": "./plugins/agentic-design",
       "description": "Design : UI front anti-slop (design.md), flows et architecture de l'info, fausses interfaces marketing (stageshow)."
+    },
+    {
+      "name": "hallmark",
+      "source": {
+        "source": "github",
+        "repo": "Nutlope/hallmark",
+        "sha": "04977e15f3dfd6ee4b74c887dac3eb52665d6c92"
+      },
+      "description": "Externe (Nutlope/hallmark, MIT, figé sur 04977e1) : pages et sites nouveaux qui n'ont pas l'air générés, 50 thèmes, vérification dans un navigateur. Pour le marketing, pas pour les écrans de l'app."
     }
   ]
 }
