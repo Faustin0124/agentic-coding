@@ -43,6 +43,15 @@
         "sha": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10"
       },
       "description": "Externe (DietrichGebert/ponytail, MIT, figé sur ebd8654) : mode « dev senior paresseux », la plus petite modification qui résout tout. Actif toute la session via des hooks ; à activer projet par projet."
+    },
+    {
+      "name": "mattpocock-skills",
+      "source": {
+        "source": "github",
+        "repo": "mattpocock/skills",
+        "sha": "f72828b1963140a33111a18bb3c4c64ebac305bc"
+      },
+      "description": "Externe (mattpocock/skills, MIT, figé sur f72828b) : 27 skills d'ingénierie (grilling, spec et tickets, implémentation, prototype, handoff…). Recoupe tdd, diagnosing-bugs, code-review et codebase-design d'agentic-engineering ; à activer projet par projet."
     }
   ]
 }
