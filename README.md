@@ -11,8 +11,9 @@ quatre plugins qu'on active projet par projet.
 | `agentic-product` | Workflow produit : capture Notion, cadrage de feature, évol UX, raffinement (problème, PRD, pre-mortem, user stories) |
 | `agentic-engineering` | Code et tests : TDD, revue de code, diagnostic de bugs, dette technique, stratégie de tests, conflits de merge, création de skills |
 | `agentic-database` | Base de données : modélisation, migrations, optimisation, sécurité Supabase |
-| `agentic-design` | Design : UI front anti-slop, flows et architecture de l'info, fausses interfaces marketing |
+| `agentic-design` | Design : orchestration, UI front anti-slop, flows et architecture de l'info, fausses interfaces marketing |
 | `hallmark` | **Externe** ([Nutlope/hallmark](https://github.com/Nutlope/hallmark)) : pages et sites nouveaux qui n'ont pas l'air générés (voir « Plugins externes ») |
+| `impeccable` | **Externe** ([pbakaus/impeccable](https://github.com/pbakaus/impeccable)) : design d'app, critique, audit et finitions (voir « Plugins externes ») |
 | `ponytail` | **Externe** ([DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail)) : mode « dev senior paresseux », le moins de code possible (voir « Plugins externes ») |
 | `mattpocock-skills` | **Externe** ([mattpocock/skills](https://github.com/mattpocock/skills)) : la collection complète de Matt Pocock, grilling, spec et tickets, implémentation (voir « Plugins externes ») |
 
@@ -34,12 +35,19 @@ Ajouter dans `.claude/settings.json` du projet, puis commit le fichier :
     "agentic-engineering@agentic-coding": true,
     "agentic-database@agentic-coding": true,
     "agentic-design@agentic-coding": true,
-    "hallmark@agentic-coding": true
+    "hallmark@agentic-coding": true,
+    "impeccable@agentic-coding": true
+  },
+  "env": {
+    "IMPECCABLE_NO_UPDATE_CHECK": "1",
+    "DO_NOT_TRACK": "1"
   }
 }
 ```
 
-Ne garder dans `enabledPlugins` que les plugins utiles au projet. `ponytail` n'est pas
+Ne garder dans `enabledPlugins` que les plugins utiles au projet. `impeccable` installe
+des hooks : le retirer, avec le bloc `env`, pour un projet sans interface. Les deux variables
+coupent sa vérification de mise à jour et sa télémétrie (voir « Plugins externes »). `ponytail` n'est pas
 dans l'exemple : il change la façon de répondre pour toute la session, à ajouter
 (`"ponytail@agentic-coding": true`) seulement si on le veut. `mattpocock-skills` non plus :
 il double quatre skills d'`agentic-engineering` (voir « Plugins externes »). Chaque personne doit
@@ -156,6 +164,7 @@ Les cinq skills `tdd`, `diagnosing-bugs`, `code-review`, `codebase-design` et `r
 
 | Skill | Usage |
 |---|---|
+| `design-flow` | Chef d'orchestre : cadrage → `DESIGN.md` → construction → relecture, avec le bon skill à chaque étape et une validation à chaque fois |
 | `frontend-design` | UI/composants front anti-slop : lit `design.md` en priorité, sinon infère le goût (dials, anti-clichés, pre-flight) |
 | `product-designer` | Flows, architecture de l'info, navigation, code UI structurel — complémentaire de `frontend-design` pour le goût visuel |
 | `stageshow` | Fausses interfaces produit pour le marketing (hero, carte de feature, bento, démo animée avec curseur) en React, avec un kit, des exemples et des outils qui filment le résultat |
@@ -171,6 +180,7 @@ pour qu'une mise à jour de l'auteur n'arrive jamais sans relecture.
 | Plugin | Source | Commit | Usage |
 |---|---|---|---|
 | `hallmark` | [Nutlope/hallmark](https://github.com/Nutlope/hallmark) (MIT) | `04977e1` (v2.0.0) | Pages et sites **nouveaux** (landing, marketing) : 50 thèmes, vérifications dans un navigateur, relecture par un sous-agent. Ne touche pas un design existant sauf `/hallmark:hallmark redesign <chemin>` ou `audit <chemin>`. |
+| `impeccable` | [pbakaus/impeccable](https://github.com/pbakaus/impeccable) (Apache-2.0) | `98b3a9d` (v4.13.22) | Écrans d'app, design system, et surtout le design existant : `/impeccable:impeccable critique`, `audit`, `polish`, `document`, `init`… |
 | `ponytail` | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) (MIT) | `ebd8654` (v5.3.3) | Mode « dev senior paresseux » : la plus petite modification qui résout toute la tâche, réutiliser l'existant avant d'écrire, finir par ce qui a été laissé de côté. Skills `/ponytail:ponytail [lite\|full\|ultra\|off]`, `ponytail-review`, `ponytail-audit`, `ponytail-debt`, `ponytail-gain`, `ponytail-help`. |
 | `mattpocock-skills` | [mattpocock/skills](https://github.com/mattpocock/skills) (MIT) | `f72828b` (v1.3.2) | 27 skills, sans hooks ni serveur MCP. Ceux qu'on n'a pas ailleurs : `grill-me` / `grilling` (interrogatoire serré d'un plan), `grill-with-docs` (idem + ADR et glossaire), `to-spec` et `to-tickets` (conversation → spec → tickets), `implement` / `implement-spec`, `wayfinder` (très gros chantier sur plusieurs sessions), `prototype` (prototype jetable), `domain-modeling`, `improve-codebase-architecture`, `research`, `pr` (corps de PR), `handoff` (passer le relais à une autre session), `retro`, `teach`, `wait-what`, `to-questionnaire`, `wizard`, `writing-for-agents`, `triage`, `ask-matt` (aiguillage). |
 
@@ -197,10 +207,37 @@ la référence, ponytail donne un angle « moins de code ».
   Pour Pradio, Notion reste la source de vérité : garder les skills agentic-product pour le
   cadrage, et piocher `grill-me`, `prototype` ou `handoff` quand ils servent.
 
-Répartition avec les skills design : `hallmark` pour le site marketing, `frontend-design` pour
-les écrans de l'app (qui suivent `design.md`), `stageshow` pour les fausses captures du produit.
+**Ce qu'impeccable installe** (relu en partie et testé sur `98b3a9d`, moteur `0.1.57`) : des
+hooks au démarrage de session, après chaque édition ou écriture de fichier et en fin de tour.
+Ils lancent un moteur binaire, téléchargé au premier usage depuis les releases GitHub de
+l'auteur et vérifié par une somme de contrôle présente dans le dépôt. Il écrit dans
+`~/.impeccable/`, dans `.impeccable/` du projet et dans `.git/info/exclude`.
+
+- **Réseau** : dans un test isolé, les hooks n'ont tenté aucune connexion. Le chargement du
+  contexte contacte impeccable.style pour vérifier la version. Le tirage des directions
+  visuelles y va aussi ; `IMPECCABLE_OFFLINE=1` coupe tout.
+- **`IMPECCABLE_NO_UPDATE_CHECK=1`** : sans elle, le serveur de l'auteur peut déclarer la
+  version trop ancienne et faire proposer `npx impeccable update`, qui installe une version
+  non relue, hors du commit figé.
+- **Télémétrie** : d'après le code, rien n'est envoyé sans un oui explicite ;
+  `DO_NOT_TRACK=1` évite en plus la question.
+- **Compte Impeccable** : ne pas s'y connecter. Une fois connecté, et après accord par type
+  d'envoi, le moteur peut envoyer `DESIGN.md`, critiques et prototypes.
+- **Règles** : elles signalent par exemple la police Inter. Si le design system l'impose,
+  ignorer la règle (`hooks ignore-value overused-font inter`).
+
+Non vérifié : tout le code, la correspondance entre le binaire et les sources, le compte, le
+mode « live » et la capture dans le navigateur.
+
+Répartition entre skills design (détaillée dans `design-flow`) : `impeccable` pour l'app et
+le design existant, `hallmark` pour les nouvelles pages marketing, `stageshow` pour les fausses
+captures du produit. `frontend-design` prend le relais quand `impeccable` n'est pas activé.
 Les vérifications dans le navigateur de hallmark demandent Node 18+, `puppeteer-core` et Chrome ;
 sans eux, ses vérifications statiques tournent quand même.
+
+`taste-skill` a été comparé à `hallmark` en décembre 2026 (une même landing page avec chacun)
+et n'a pas été retenu : les deux visent le même besoin, et `hallmark` fournit une base plus
+complète.
 
 **Mettre à jour un plugin externe** : relire les changements de l'auteur depuis le commit
 figé, puis remplacer le `sha` dans `marketplace.json`.
