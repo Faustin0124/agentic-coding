@@ -35,14 +35,19 @@ Ajouter dans `.claude/settings.json` du projet, puis commit le fichier :
     "agentic-engineering@agentic-coding": true,
     "agentic-database@agentic-coding": true,
     "agentic-design@agentic-coding": true,
-    "hallmark@agentic-coding": true
+    "hallmark@agentic-coding": true,
+    "impeccable@agentic-coding": true
+  },
+  "env": {
+    "IMPECCABLE_NO_UPDATE_CHECK": "1",
+    "DO_NOT_TRACK": "1"
   }
 }
 ```
 
-Ne garder dans `enabledPlugins` que les plugins utiles au projet. `impeccable` n'est pas
-dans l'exemple : il installe des hooks, à ajouter (`"impeccable@agentic-coding": true`) pour
-les projets qui ont une interface. `ponytail` n'est pas
+Ne garder dans `enabledPlugins` que les plugins utiles au projet. `impeccable` installe
+des hooks : le retirer, avec le bloc `env`, pour un projet sans interface. Les deux variables
+coupent sa vérification de mise à jour et sa télémétrie (voir « Plugins externes »). `ponytail` n'est pas
 dans l'exemple : il change la façon de répondre pour toute la session, à ajouter
 (`"ponytail@agentic-coding": true`) seulement si on le veut. `mattpocock-skills` non plus :
 il double quatre skills d'`agentic-engineering` (voir « Plugins externes »). Chaque personne doit
@@ -202,13 +207,27 @@ la référence, ponytail donne un angle « moins de code ».
   Pour Pradio, Notion reste la source de vérité : garder les skills agentic-product pour le
   cadrage, et piocher `grill-me`, `prototype` ou `handoff` quand ils servent.
 
-**Ce qu'impeccable installe** (relu en partie sur `98b3a9d`) : des hooks au démarrage de
-session, après chaque édition ou écriture de fichier et en fin de tour. Ils lancent un moteur
-binaire qui peut être téléchargé depuis les releases GitHub de l'auteur. D'après son README,
-il va chercher des directions visuelles sur impeccable.style et enregistre anonymement
-celles qui sont proposées et choisies : `DO_NOT_TRACK=1` désactive cette télémétrie,
-`IMPECCABLE_OFFLINE=1` coupe tous les téléchargements. Le moteur et les hooks n'ont pas été
-relus en détail ni exécutés.
+**Ce qu'impeccable installe** (relu en partie et testé sur `98b3a9d`, moteur `0.1.57`) : des
+hooks au démarrage de session, après chaque édition ou écriture de fichier et en fin de tour.
+Ils lancent un moteur binaire, téléchargé au premier usage depuis les releases GitHub de
+l'auteur et vérifié par une somme de contrôle présente dans le dépôt. Il écrit dans
+`~/.impeccable/`, dans `.impeccable/` du projet et dans `.git/info/exclude`.
+
+- **Réseau** : dans un test isolé, les hooks n'ont tenté aucune connexion. Le chargement du
+  contexte contacte impeccable.style pour vérifier la version. Le tirage des directions
+  visuelles y va aussi ; `IMPECCABLE_OFFLINE=1` coupe tout.
+- **`IMPECCABLE_NO_UPDATE_CHECK=1`** : sans elle, le serveur de l'auteur peut déclarer la
+  version trop ancienne et faire proposer `npx impeccable update`, qui installe une version
+  non relue, hors du commit figé.
+- **Télémétrie** : d'après le code, rien n'est envoyé sans un oui explicite ;
+  `DO_NOT_TRACK=1` évite en plus la question.
+- **Compte Impeccable** : ne pas s'y connecter. Une fois connecté, et après accord par type
+  d'envoi, le moteur peut envoyer `DESIGN.md`, critiques et prototypes.
+- **Règles** : elles signalent par exemple la police Inter. Si le design system l'impose,
+  ignorer la règle (`hooks ignore-value overused-font inter`).
+
+Non vérifié : tout le code, la correspondance entre le binaire et les sources, le compte, le
+mode « live » et la capture dans le navigateur.
 
 Répartition entre skills design (détaillée dans `design-flow`) : `impeccable` pour l'app et
 le design existant, `hallmark` pour les nouvelles pages marketing, `stageshow` pour les fausses
