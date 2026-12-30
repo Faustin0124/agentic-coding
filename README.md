@@ -19,7 +19,7 @@ quatre plugins qu'on active projet par projet.
 
 ## Installation
 
-### Dans un projet (recommandé, marche aussi dans les sessions cloud)
+### Dans un projet (recommandé)
 
 Ajouter dans `.claude/settings.json` du projet, puis commit le fichier :
 
@@ -44,6 +44,14 @@ Ajouter dans `.claude/settings.json` du projet, puis commit le fichier :
   }
 }
 ```
+
+Ce fichier active les plugins **sans les télécharger**
+([documentation](https://code.claude.com/docs/en/plugins/install#choose-an-install-scope)) :
+
+- **En local** : une fois par clone, ajouter la marketplace puis installer chaque plugin avec
+  `claude plugin install <nom>@agentic-coding --scope project` (commandes ci-dessous).
+- **Sessions cloud** (claude.ai/code) : la marketplace déclarée par le dépôt n'est pas ajoutée.
+  Ajouter les plugins à son compte sur https://claude.ai/customize/plugins.
 
 Ne garder dans `enabledPlugins` que les plugins utiles au projet. `impeccable` installe
 des hooks : le retirer, avec le bloc `env`, pour un projet sans interface. Les deux variables
